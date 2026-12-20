@@ -26,6 +26,7 @@ const show = (p) => {
     el.alt = p.title;
   } else if (v.file) {
     el.controls = el.autoplay = el.playsInline = true;
+    if (p.image) el.poster = p.image; // cover while the video loads
   } else {
     el.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
     el.allowFullscreen = true;
@@ -72,13 +73,19 @@ projects.forEach((p) => {
 $("thumbsTitle").hidden = !$("thumbs").children.length;
 if (!projects.length) $("wide").append(make("p", "soon", "أعمالي الجديدة في الطريق. راسلني وسأرسل لك نماذج."));
 
+// Stops the video and cancels its download, so the next one gets the full connection.
+const clearStage = () => {
+  const v = $("stage").querySelector("video");
+  if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+  $("stage").replaceChildren();
+};
 const closeViewer = () => {
-  $("stage").replaceChildren(); // stops the video
+  clearStage();
   $("viewer").close();
 };
 $("close").onclick = closeViewer;
 $("viewer").onclick = (e) => { if (e.target === $("viewer")) closeViewer(); };
-$("viewer").oncancel = () => $("stage").replaceChildren(); // Escape key
+$("viewer").oncancel = clearStage; // Escape key
 // ---------- Top bar ----------
 const links = [...document.querySelectorAll("#nav a")];
 const openMenu = (open) => {
