@@ -135,7 +135,7 @@ $("form").onsubmit = (e) => {
 $("curtain").onclick = () => $("curtain").classList.add("gone");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
   document.documentElement.classList.add("motion");
-  const items = document.querySelectorAll("main h2, .work h3, .card, .svc article, .about .lead, .about p, .direct li, #form");
+  const items = document.querySelectorAll("main h2, .work h3, .card, dl div, .about .lead, .about p, .direct li, #form");
   const seen = new IntersectionObserver((list) => {
     list.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -151,7 +151,6 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObse
   });
 
   const hero = document.querySelector(".hero");
-  const pics = document.querySelectorAll(".svc img");
   let ticking = false;
   const paint = () => {
     ticking = false;
@@ -161,11 +160,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObse
       hero.querySelector("h1").style.setProperty("--y", scrollY * -0.18 + "px");
       hero.querySelector(".me").style.setProperty("--y", scrollY * 0.12 + "px");
     }
-    pics.forEach((img) => {
-      const r = img.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      img.style.setProperty("--p", ((r.top + r.height / 2 - innerHeight / 2) * -0.08).toFixed(1) + "px");
-    });
+
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
   paint();
