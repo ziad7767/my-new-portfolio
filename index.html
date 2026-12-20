@@ -18,9 +18,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<script>try{if(sessionStorage.seen)document.documentElement.classList.add('seen');sessionStorage.seen=1}catch(e){}</script>
 </head>
 <body>
+<div class="curtain" id="curtain" aria-hidden="true"><b>زياد</b><i></i><span>مونتير فيديو · صانع محتوى</span></div>
+<div class="progress" id="progress"></div>
 <a class="skip" href="#work">انتقل إلى أعمالي</a>
 
 <header class="top" id="top">
@@ -48,6 +51,8 @@
   <img class="me" src="images/ziad.webp" alt="صورة زياد" width="802" height="797" fetchpriority="high">
 </section>
 
+<div class="ticker" aria-hidden="true"><div><span>مونتاج فيديو</span><i>✦</i><span>موشن جرافيك</span><i>✦</i><span>صور مصغرة</span><i>✦</i><span>صناعة محتوى</span><i>✦</i><span>مونتاج فيديو</span><i>✦</i><span>موشن جرافيك</span><i>✦</i><span>صور مصغرة</span><i>✦</i><span>صناعة محتوى</span><i>✦</i><span>مونتاج فيديو</span><i>✦</i><span>موشن جرافيك</span><i>✦</i><span>صور مصغرة</span><i>✦</i><span>صناعة محتوى</span><i>✦</i><span>مونتاج فيديو</span><i>✦</i><span>موشن جرافيك</span><i>✦</i><span>صور مصغرة</span><i>✦</i><span>صناعة محتوى</span><i>✦</i></div></div>
+
 <section class="work" id="work">
   <h2>أعمالي</h2>
   <div class="grid" id="wide"></div>
@@ -59,13 +64,30 @@
 
 <section class="services" id="services">
   <h2>خدماتي</h2>
-  <dl>
-    <div><dt>تحرير الفيديوهات</dt><dd>من اختيار اللقطات إلى المؤثرات والانتقالات، لليوتيوب وتيك توك وباقي المنصات.</dd></div>
-    <div><dt>تصميم الصور المصغرة</dt><dd>Thumbnails جذابة تبرز محتواك وتلفت نظر المشاهد.</dd></div>
-    <div><dt>صناعة المحتوى</dt><dd>تحويل فكرتك إلى محتوى بصري يناسب المنصة وجمهورها.</dd></div>
-  </dl>
+  <div class="svc">
+    <article>
+      <figure><img src="images/ziad-walk.webp" alt="زياد يمشي في الشارع تحت سماء زرقاء" width="1400" height="1050" loading="lazy"></figure>
+      <div>
+        <h3>تحرير الفيديوهات</h3>
+        <p>من اختيار اللقطات إلى المؤثرات والانتقالات، أحوّل التصوير الخام إلى فيديو متماسك يناسب يوتيوب وتيك توك وباقي المنصات.</p>
+      </div>
+    </article>
+    <article>
+      <figure class="right"><img src="images/thumb-fattak.webp" alt="صورة مصغرة من تصميم زياد بعنوان فتاك العرب" width="1920" height="1080" loading="lazy"></figure>
+      <div>
+        <h3>تصميم الصور المصغرة</h3>
+        <p>صور مصغرة جذابة تبرز محتواك وتلفت نظر المشاهد من أول نظرة.</p>
+      </div>
+    </article>
+    <article>
+      <figure><img src="images/ziad-look.webp" alt="زياد يلتفت إلى الكاميرا" width="959" height="719" loading="lazy"></figure>
+      <div>
+        <h3>صناعة المحتوى</h3>
+        <p>أحوّل فكرتك إلى محتوى بصري يناسب طبيعة كل منصة وجمهورها، ويترك انطباعًا مميزًا.</p>
+      </div>
+    </article>
+  </div>
 </section>
-
 <section class="about" id="about">
   <h2>من أنا</h2>
   <div>
@@ -117,7 +139,7 @@
   <div id="stage"></div>
 </dialog>
 
-<script src="projects.js?v=6"></script>
-<script src="java.js?v=6"></script>
+<script src="projects.js?v=7"></script>
+<script src="java.js?v=7"></script>
 </body>
 </html>
