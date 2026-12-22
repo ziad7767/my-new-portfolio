@@ -131,11 +131,14 @@ $("form").onsubmit = (e) => {
   const text = `مرحبًا زياد، أنا ${f.get("name")}.\nأحتاج: ${f.get("need")}\n\n${f.get("msg")}`;
   window.open("https://wa.me/201094657335?text=" + encodeURIComponent(text), "_blank", "noopener");
 };
-// ---------- Motion: reveals on scroll, parallax, progress bar ----------
+
+// ---------- Motion ----------
 $("curtain").onclick = () => $("curtain").classList.add("gone");
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (!calm && "IntersectionObserver" in window) {
+  // Quiet reveals for headings and text
   document.documentElement.classList.add("motion");
-  const items = document.querySelectorAll("main h2, .work h3, .card, dl div, .about .lead, .about p, .direct li, #form");
   const seen = new IntersectionObserver((list) => {
     list.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -143,25 +146,94 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObse
       seen.unobserve(e.target);
     });
   }, { rootMargin: "0px 0px -12% 0px" });
-  items.forEach((el) => {
+  document.querySelectorAll("main h2, .work h3, #wide .card, .about .lead ~ p, .direct li").forEach((el) => {
     el.classList.add("r");
-    const row = el.parentElement.children;
-    if (el.classList.contains("card")) el.style.setProperty("--d", ([...row].indexOf(el) % 4) * 0.1 + "s");
     seen.observe(el);
   });
+}
 
-  const hero = document.querySelector(".hero");
-  let ticking = false;
-  const paint = () => {
-    ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    $("progress").style.setProperty("--s", max > 0 ? scrollY / max : 0);
-    if (scrollY < hero.offsetHeight) {
-      hero.querySelector("h1").style.setProperty("--y", scrollY * -0.18 + "px");
-      hero.querySelector(".me").style.setProperty("--y", scrollY * 0.12 + "px");
-    }
+if (!calm && window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  const scrub = (trigger, start, end, amount = 0.6) => ({ trigger, start, end, scrub: amount, invalidateOnRefresh: true });
 
-  };
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
-  paint();
+  gsap.to("#progress", { "--s": 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+
+  // Hero: a camera move. The name drifts up behind, the portrait pushes in.
+  gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(".hero", "top top", "bottom top", true) })
+    .to(".name", { yPercent: -28 }, 0)
+    .to(".fig", { scale: 1.16, yPercent: 5 }, 0);
+
+  // Ticker: always running, faster while the visitor scrolls
+  const run = gsap.to(".ticker div", { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
+  const calmDown = gsap.to(run, { timeScale: 1, duration: 1.2, ease: "power2.out", paused: true });
+  ScrollTrigger.create({
+    trigger: ".ticker", start: "top bottom", end: "bottom top",
+    onUpdate: (s) => {
+      run.timeScale(1 + Math.min(Math.abs(s.getVelocity()) / 250, 9));
+      calmDown.invalidate().restart();
+    },
+  });
+
+  const mm = gsap.matchMedia();
+
+  // Reels: a stacked deck that spreads into its places
+  mm.add("(min-width: 761px)", () => {
+    const row = $("tall"), cards = [...row.children];
+    const mid = (cards.length - 1) / 2;
+    gsap.from(cards, {
+      x: (i, el) => row.clientWidth / 2 - (el.offsetLeft - row.offsetLeft + el.offsetWidth / 2),
+      y: (i) => 60 + Math.abs(i - mid) * 26,
+      rotation: (i) => (mid - i) * 7,
+      scale: 0.86,
+      ease: "power1.out",
+      scrollTrigger: scrub(row, "top 95%", "top 28%"),
+    });
+    gsap.from("#tall .head, #tall .info", { opacity: 0, scrollTrigger: scrub(row, "top 45%", "top 22%") });
+  });
+  mm.add("(max-width: 760px)", () => {
+    [...$("tall").children].forEach((el, i) => {
+      gsap.from(el, { x: i % 2 ? -36 : 36, rotation: i % 2 ? -7 : 7, opacity: 0, ease: "power1.out", scrollTrigger: scrub(el, "top 100%", "top 68%") });
+    });
+  });
+
+  // Thumbnails: the frame opens while the picture settles
+  $("thumbs").querySelectorAll(".shot").forEach((shot) => {
+    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(shot, "top 98%", "top 45%") })
+      .fromTo(shot, { clipPath: "inset(22% 30% 22% 30%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0)
+      .from(shot.querySelector("img"), { scale: 1.4 }, 0);
+  });
+
+  // Services: he rises into the section while each service lights up in turn
+  gsap.from(".cutout", { yPercent: 26, scale: 0.92, transformOrigin: "50% 100%", ease: "none", scrollTrigger: scrub(".cutout", "top 100%", () => (innerWidth > 760 ? "bottom 100%" : "bottom 85%")) });
+  document.querySelectorAll("dl div").forEach((row) => {
+    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(row, "top 92%", "top 62%") })
+      .from(row.children, { opacity: 0.12, x: -40 }, 0)
+      .fromTo(row, { "--line": 0 }, { "--line": 1 }, 0);
+  });
+
+  // About: the introduction lights up word by word
+  const lead = document.querySelector(".lead");
+  const words = lead.textContent.trim().split(/\s+/).map((w) => make("span", "", w));
+  lead.replaceChildren(...words.flatMap((w) => [w, " "]));
+  gsap.from(words, { opacity: 0.14, stagger: 0.1, ease: "none", scrollTrigger: scrub(lead, "top 82%", "bottom 48%") });
+
+  // Contact: the panel widens to fill the screen
+  gsap.fromTo(".contact", { clipPath: "inset(0% 2.5% 0% 2.5% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: scrub(".contact", "top 95%", "top 30%") });
+
+  // Mouse: the portrait and the name move at different depths
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const hero = document.querySelector(".hero");
+    const move = (el, p) => gsap.quickTo(el, p, { duration: 0.9, ease: "power3.out" });
+    const figX = move(".fig", "x"), nameX = move(".name", "x"), nameR = move(".name", "rotation");
+    hero.addEventListener("pointermove", (e) => {
+      const x = e.clientX / innerWidth - 0.5;
+      figX(x * 34);
+      nameX(x * -46);
+      nameR(x * 1.5);
+    });
+    hero.addEventListener("pointerleave", () => { figX(0); nameX(0); nameR(0); });
+  }
+
+  addEventListener("load", () => ScrollTrigger.refresh());
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
